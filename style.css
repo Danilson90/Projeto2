@@ -64,3 +64,116 @@ body {
 .footer-social { justify-content: center; }
 
 }
+
+/* ============================= */
+/* LOCALIZAÇÃO - BIZU LANCHES    */
+/* ============================= */
+
+.localizacao-bizu {
+  background-color: #f8f9fa;
+}
+
+/* Subtítulo */
+.localizacao-subtitulo {
+  color: #dc3545;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+/* Título */
+.localizacao-titulo {
+  font-size: 32px;
+  font-weight: 800;
+  color: #212529;
+  margin-top: 8px;
+}
+
+/* Informações */
+.localizacao-info {
+  background-color: #fff;
+  padding: 35px;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.localizacao-info h4 {
+  color: #212529;
+}
+
+/* Itens de contato */
+.localizacao-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.localizacao-icone {
+  min-width: 45px;
+  height: 45px;
+  background-color: #dc3545;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 20px;
+}
+
+.localizacao-item h6 {
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: #212529;
+}
+
+.localizacao-item p {
+  color: #6c757d;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 0;
+}
+
+/* Mapa */
+.localizacao-mapa {
+  min-height: 400px;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.localizacao-mapa iframe {
+  display: block;
+  min-height: 400px;
+}
+
+/* Botão */
+.localizacao-info .btn {
+  transition: all 0.3s ease;
+}
+
+.localizacao-info .btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 12px rgba(220, 53, 69, 0.25);
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+
+  .localizacao-titulo {
+    font-size: 26px;
+  }
+
+  .localizacao-info {
+    padding: 25px;
+  }
+
+  .localizacao-mapa {
+    min-height: 300px;
+  }
+
+  .localizacao-mapa iframe {
+    min-height: 300px;
+  }
+
+}

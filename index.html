@@ -89,11 +89,36 @@
 
   <!-- O restante do conteúdo do site entra aqui -->
   <main>
-    <div class="container py-5 text-center">
-      <h1>Bem-vindo à Bizu Lanches!</h1>
-      <p class="text-muted">Seu conteúdo principal vai aqui.</p>
+  <section id="cardapio" class="container py-5">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Nosso <span class="text-danger">Cardápio</span></h2>
+      <p class="text-muted">Busque pratos, filtre por categoria ou adicione à sacola</p>
     </div>
-  </main>
+
+    <!-- Busca e Filtro por Categoria -->
+    <div class="row g-3 justify-content-center mb-5">
+      <div class="col-12 col-md-6">
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input type="text" id="busca-lanche" class="form-control" placeholder="Buscar por nome (ex: burger, chicken, beef)...">
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <select id="filtro-categoria" class="form-select">
+          <option value="">Todas as categorias</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Container dos Cards -->
+    <div class="row g-4" id="lista-cardapio">
+      <div class="col-12 text-center py-4">
+        <div class="spinner-border text-danger" role="status"></div>
+        <p class="mt-2 text-muted">Carregando cardápio...</p>
+      </div>
+    </div>
+  </section>
+</main>
   <!--################################ FOOTER ################################-->
 
 <footer class="footer-bizu">

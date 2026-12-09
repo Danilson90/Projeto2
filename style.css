@@ -21,3 +21,46 @@ body {
 .btn-danger:hover {
   transform: scale(1.03);
 }
+/* ============================= / / FOOTER - BIZU LANCHES / / ============================= */
+
+.footer-bizu { background-color: #212529; color: #fff; margin-top: 50px; }
+
+/* Logo */ .footer-logo { font-size: 28px; font-weight: 800; color: #dc3545; }
+
+.footer-logo span { color: #fff; }
+
+/* Descrição */ .footer-descricao { color: #adb5bd; font-size: 14px; line-height: 1.8; max-width: 350px; }
+
+/* Títulos */ .footer-titulo { color: #dc3545; font-weight: 700; font-size: 18px; margin-bottom: 20px; }
+
+/* Links */ .footer-links, .footer-contato { list-style: none; padding: 0; margin: 0; }
+
+.footer-links li { margin-bottom: 12px; }
+
+.footer-links a { color: #adb5bd; text-decoration: none; transition: color 0.3s ease; }
+
+.footer-links a:hover { color: #dc3545; }
+
+/* Contato */ .footer-contato li { color: #adb5bd; margin-bottom: 15px; font-size: 14px; }
+
+.footer-contato i { color: #dc3545; margin-right: 10px; }
+
+/* Redes sociais */ .footer-social { display: flex; gap: 12px; }
+
+.footer-social a { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background-color: #343a40; color: #fff; border-radius: 50%; text-decoration: none; transition: all 0.3s ease; }
+
+.footer-social a:hover { background-color: #dc3545; transform: translateY(-4px); }
+
+/* Copyright */ .footer-bottom { background-color: #191c1f; border-top: 1px solid #343a40; }
+
+.footer-bottom p { color: #adb5bd; font-size: 13px; }
+
+/* Responsividade */ @media (max-width: 768px) {
+
+.footer-bizu { text-align: center; }
+
+.footer-descricao { margin-left: auto; margin-right: auto; }
+
+.footer-social { justify-content: center; }
+
+}

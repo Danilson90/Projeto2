@@ -1,14 +1,20 @@
 const BASE_URL = 'https://www.themealdb.com/api/json/v1/1';
 
+// CONFIGURAÇÃO DO SEU PIX (Altere para os dados da lanchonete)
+const PIX_CONFIG = {
+  chave: '00000000000', // CPF, CNPJ, E-mail, Telefone (+5551...) ou Chave Aleatória
+  nome: 'BIZU LANCHES',  // Máximo 25 caracteres, sem acentos
+  cidade: 'PORTO ALEGRE' // Máximo 15 caracteres, sem acentos
+};
+
 const containerCardapio = document.getElementById('lista-cardapio');
 const selectCategoria = document.getElementById('filtro-categoria');
 const inputBusca = document.getElementById('busca-lanche');
 const cartCount = document.getElementById('cart-count');
 
-let totalItens = 0;
+let carrinho = JSON.parse(localStorage.getItem('bizu_carrinho')) || [];
 let timeoutBusca = null;
 
-// Gera um preço simulado determinístico a partir do ID do item
 function gerarPrecoSimulado(id) {
   const num = Number(id) || 10;
   const valor = 18.9 + (num % 28) + ((num % 9) * 0.5);
@@ -16,10 +22,7 @@ function gerarPrecoSimulado(id) {
 }
 
 function formatarMoeda(valor) {
-  return valor.toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL'
-  });
+  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
 function renderizarErro(mensagem) {
@@ -40,6 +43,7 @@ function renderizarCards(itens) {
     const preco = gerarPrecoSimulado(item.idMeal);
     const categoria = item.strCategory || 'Especial';
     const origem = item.strArea ? ` • ${item.strArea}` : '';
+    const nomeSeguro = item.strMeal.replace(/'/g, "\\'");
 
     return `
       <div class="col-12 col-sm-6 col-lg-3">
@@ -64,7 +68,7 @@ function renderizarCards(itens) {
               <button
                 type="button"
                 class="btn btn-danger btn-sm rounded-pill px-3"
-                onclick="adicionarAoCarrinho()"
+                onclick="adicionarAoCarrinho('${item.idMeal}', '${nomeSeguro}', ${preco}, '${item.strMealThumb}')"
               >
                 <i class="bi bi-plus-lg"></i> Adicionar
               </button>
@@ -75,6 +79,154 @@ function renderizarCards(itens) {
     `;
   }).join('');
 }
+
+// ==========================================
+// LÓGICA DO CARRINHO
+// ==========================================
+
+function adicionarAoCarrinho(id, nome, preco, imagem) {
+  const existente = carrinho.find(item => item.id === id);
+  if (existente) {
+    existente.qtd++;
+  } else {
+    carrinho.push({ id, nome, preco, imagem, qtd: 1 });
+  }
+  atualizarCarrinho();
+}
+
+function alterarQtd(id, delta) {
+  const item = carrinho.find(i => i.id === id);
+  if (!item) return;
+
+  item.qtd += delta;
+  if (item.qtd <= 0) {
+    carrinho = carrinho.filter(i => i.id !== id);
+  }
+  atualizarCarrinho();
+}
+
+function calcularTotal() {
+  return carrinho.reduce((acc, item) => acc + (item.preco * item.qtd), 0);
+}
+
+function atualizarCarrinho() {
+  localStorage.setItem('bizu_carrinho', JSON.stringify(carrinho));
+
+  const totalQtd = carrinho.reduce((acc, item) => acc + item.qtd, 0);
+  cartCount.textContent = totalQtd;
+
+  const listaEl = document.getElementById('carrinho-itens');
+  const totalEl = document.getElementById('carrinho-total');
+  const btnPix = document.getElementById('btn-finalizar-pix');
+
+  if (carrinho.length === 0) {
+    listaEl.innerHTML = '<p class="text-muted text-center mt-5">Sua sacola está vazia.</p>';
+    totalEl.textContent = 'R$ 0,00';
+    btnPix.disabled = true;
+    return;
+  }
+
+  btnPix.disabled = false;
+  totalEl.textContent = formatarMoeda(calcularTotal());
+
+  listaEl.innerHTML = carrinho.map(item => `
+    <div class="d-flex align-items-center gap-2 border-bottom py-2">
+      <img src="${item.imagem}" alt="${item.nome}" class="rounded" style="width: 55px; height: 55px; object-fit: cover;">
+      <div class="flex-grow-1">
+        <h6 class="mb-0 fs-6 fw-semibold">${item.nome}</h6>
+        <small class="text-danger fw-bold">${formatarMoeda(item.preco * item.qtd)}</small>
+      </div>
+      <div class="btn-group btn-group-sm">
+        <button class="btn btn-outline-secondary" onclick="alterarQtd('${item.id}', -1)">-</button>
+        <span class="btn btn-light disabled text-dark fw-bold">${item.qtd}</span>
+        <button class="btn btn-outline-secondary" onclick="alterarQtd('${item.id}', 1)">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ==========================================
+// GERADOR DE PIX (PADRÃO BACEN + API QR CODE)
+// ==========================================
+
+function montarCampoPix(id, valor) {
+  const tamanho = String(valor.length).padStart(2, '0');
+  return `${id}${tamanho}${valor}`;
+}
+
+function calcularCRC16(payload) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < payload.length; i++) {
+    crc ^= payload.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) {
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+    }
+  }
+  return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+}
+
+function gerarPayloadPix(valor) {
+  const valorFormatado = valor.toFixed(2);
+  const gui = montarCampoPix('00', 'br.gov.bcb.pix');
+  const chave = montarCampoPix('01', PIX_CONFIG.chave);
+  const infoConta = montarCampoPix('26', gui + chave);
+
+  const payloadSemCRC =
+    montarCampoPix('00', '01') +
+    infoConta +
+    montarCampoPix('52', '0000') +
+    montarCampoPix('53', '986') +
+    montarCampoPix('54', valorFormatado) +
+    montarCampoPix('58', 'BR') +
+    montarCampoPix('59', PIX_CONFIG.nome) +
+    montarCampoPix('60', PIX_CONFIG.cidade) +
+    montarCampoPix('62', montarCampoPix('05', 'BIZU')) +
+    '6304';
+
+  return payloadSemCRC + calcularCRC16(payloadSemCRC);
+}
+
+function abrirPagamentoPix() {
+  const total = calcularTotal();
+  const payloadPix = gerarPayloadPix(total);
+
+  // API gratuita que transforma o texto do Pix em imagem de QR Code
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(payloadPix)}`;
+
+  document.getElementById('pix-valor').textContent = formatarMoeda(total);
+  document.getElementById('pix-qrcode').src = qrUrl;
+  document.getElementById('pix-copia-cola').value = payloadPix;
+
+  // Fecha o carrinho e abre o modal do Pix
+  const offcanvasEl = document.getElementById('carrinhoOffcanvas');
+  const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
+  if (offcanvas) offcanvas.hide();
+
+  const modalPix = new bootstrap.Modal(document.getElementById('modalPix'));
+  modalPix.show();
+}
+
+function copiarCodigoPix() {
+  const input = document.getElementById('pix-copia-cola');
+  input.select();
+  navigator.clipboard.writeText(input.value);
+  alert('Código Pix copiado!');
+}
+
+function confirmarPagamento() {
+  carrinho = [];
+  atualizarCarrinho();
+
+  const modalEl = document.getElementById('modalPix');
+  const modal = bootstrap.Modal.getInstance(modalEl);
+  if (modal) modal.hide();
+
+  alert('Pedido confirmado! Já estamos preparando seu lanche.');
+}
+
+// ==========================================
+// CARREGAMENTO DO CARDÁPIO (SEU CÓDIGO ORIGINAL)
+// ==========================================
 
 async function carregarCategorias() {
   try {
@@ -115,7 +267,6 @@ async function carregarCardapio({ termo = '', categoria = '' } = {}) {
     const dados = await resposta.json();
     const meals = dados.meals || [];
 
-    // Quando filtra por categoria, /filter.php não retorna strInstructions; preenche categoria no objeto
     const normalizados = meals.map(m => ({
       ...m,
       strCategory: m.strCategory || categoria || 'Especial'
@@ -126,11 +277,6 @@ async function carregarCardapio({ termo = '', categoria = '' } = {}) {
     renderizarErro('Não foi possível carregar o cardápio no momento.');
     console.error('Erro ao buscar API:', erro);
   }
-}
-
-function adicionarAoCarrinho() {
-  totalItens++;
-  cartCount.textContent = totalItens;
 }
 
 inputBusca.addEventListener('input', (e) => {
@@ -149,21 +295,4 @@ selectCategoria.addEventListener('change', (e) => {
 
 carregarCategorias();
 carregarCardapio();
-
-
-
-
-
-
-
-
-
-//################################################################################################//
-
-
-
-
-
-
-
-
+atualizarCarrinho();

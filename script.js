@@ -149,3 +149,21 @@ selectCategoria.addEventListener('change', (e) => {
 
 carregarCategorias();
 carregarCardapio();
+
+
+
+
+
+
+
+
+
+//################################################################################################//
+
+
+
+
+
+
+
+

@@ -296,3 +296,217 @@ selectCategoria.addEventListener('change', (e) => {
 carregarCategorias();
 carregarCardapio();
 atualizarCarrinho();
+// ==========================================
+// SISTEMA DE LOGIN E CADASTRO
+// ==========================================
+
+// Alternar entre login e cadastro
+
+function alternarFormulario(tipo) {
+
+    const formLogin = document.getElementById('form-login');
+    const formCadastro = document.getElementById('form-cadastro');
+
+    const abaLogin = document.getElementById('aba-login');
+    const abaCadastro = document.getElementById('aba-cadastro');
+
+    document.getElementById('mensagem-login').innerHTML = '';
+
+    if (tipo === 'login') {
+
+        formLogin.classList.remove('d-none');
+        formCadastro.classList.add('d-none');
+
+        abaLogin.classList.add('active');
+        abaCadastro.classList.remove('active');
+
+    } else {
+
+        formCadastro.classList.remove('d-none');
+        formLogin.classList.add('d-none');
+
+        abaCadastro.classList.add('active');
+        abaLogin.classList.remove('active');
+
+    }
+}
+
+
+// Recuperar usuários cadastrados
+
+function obterUsuarios() {
+
+    return JSON.parse(localStorage.getItem('bizu_usuarios')) || [];
+
+}
+
+
+// ==========================================
+// CADASTRO
+// ==========================================
+
+document.getElementById('form-cadastro')
+.addEventListener('submit', function(e) {
+
+    e.preventDefault();
+
+    const nome = document.getElementById('cadastro-nome').value.trim();
+    const telefone = document.getElementById('cadastro-telefone').value.trim();
+    const email = document.getElementById('cadastro-email').value.trim().toLowerCase();
+    const senha = document.getElementById('cadastro-senha').value;
+
+    const mensagem = document.getElementById('mensagem-login');
+
+    const usuarios = obterUsuarios();
+
+    // Verificar se o e-mail já existe
+
+    const usuarioExiste = usuarios.some(usuario => usuario.email === email);
+
+    if (usuarioExiste) {
+
+        mensagem.innerHTML = `
+            <div class="alert alert-warning">
+                Este e-mail já está cadastrado.
+            </div>
+        `;
+
+        return;
+    }
+
+    // Criar usuário
+
+    const novoUsuario = {
+        id: Date.now(),
+        nome,
+        telefone,
+        email,
+        senha
+    };
+
+    usuarios.push(novoUsuario);
+
+    localStorage.setItem('bizu_usuarios', JSON.stringify(usuarios));
+
+    mensagem.innerHTML = `
+        <div class="alert alert-success">
+            Cadastro realizado com sucesso!
+            Agora você pode entrar.
+        </div>
+    `;
+
+    document.getElementById('form-cadastro').reset();
+
+    setTimeout(() => {
+
+        alternarFormulario('login');
+
+        document.getElementById('login-email').value = email;
+
+    }, 1200);
+
+});
+
+
+// ==========================================
+// LOGIN
+// ==========================================
+
+document.getElementById('form-login')
+.addEventListener('submit', function(e) {
+
+    e.preventDefault();
+
+    const email = document.getElementById('login-email').value.trim().toLowerCase();
+
+    const senha = document.getElementById('login-senha').value;
+
+    const mensagem = document.getElementById('mensagem-login');
+
+    const usuarios = obterUsuarios();
+
+    // Verificar usuário
+
+    const usuario = usuarios.find(usuario =>
+        usuario.email === email && usuario.senha === senha
+    );
+
+    if (!usuario) {
+
+        mensagem.innerHTML = `
+            <div class="alert alert-danger">
+                E-mail ou senha incorretos.
+            </div>
+        `;
+
+        return;
+    }
+
+    // Salvar sessão
+
+    localStorage.setItem('bizu_usuario_logado', JSON.stringify({
+        id: usuario.id,
+        nome: usuario.nome,
+        email: usuario.email,
+        telefone: usuario.telefone
+    }));
+
+    mensagem.innerHTML = `
+        <div class="alert alert-success">
+            Bem-vindo(a), ${usuario.nome}!
+        </div>
+    `;
+
+    atualizarBotaoLogin();
+
+    document.getElementById('form-login').reset();
+
+    setTimeout(() => {
+
+        const modal = bootstrap.Modal.getInstance(
+            document.getElementById('modalLogin')
+        );
+
+        if (modal) modal.hide();
+
+    }, 1000);
+
+});
+
+
+// ==========================================
+// ATUALIZAR BOTÃO DA NAVBAR
+// ==========================================
+
+function atualizarBotaoLogin() {
+
+    const botao = document.querySelector('.btn-login');
+
+    const usuario = JSON.parse(
+        localStorage.getItem('bizu_usuario_logado')
+    );
+
+    if (usuario) {
+
+        botao.innerHTML = `
+            <i class="bi bi-person-check-fill me-1"></i>
+            Olá, ${usuario.nome.split(' ')[0]}
+        `;
+
+    } else {
+
+        botao.innerHTML = `
+            <i class="bi bi-person-circle me-1"></i>
+            Entrar / Cadastrar
+        `;
+
+    }
+
+}
+
+
+// ==========================================
+// VERIFICAR LOGIN AO ABRIR O SITE
+// ==========================================
+
+atualizarBotaoLogin();

@@ -1,0 +1,24 @@
+{
+  "name": "projeto2",
+  "version": "1.0.0",
+  "description": "",
+  "main": "cypress.config.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Danilson90/Projeto2.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Danilson90/Projeto2/issues"
+  },
+  "homepage": "https://github.com/Danilson90/Projeto2#readme",
+  "devDependencies": {
+    "cypress": "^16.6.0"
+  }
+}

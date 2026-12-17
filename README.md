@@ -233,7 +233,7 @@ Inicie um servidor local:
 
 Utilizando a extensão Live Server do VS Code, clique com o botão direito em index.html e selecione Open with Live Server.
 
-Acesse no navegador (geralmente em http://127.0.0.1:5500/index.html).
+Acesse no navegador (geralmente em http://127.0.0.1:5500/index.html).https://projeto2-sandy-seven.vercel.app/
 
 Nota: Para personalizar a chave Pix de destino, edite o objeto PIX_CONFIG no início do arquivo script.js.
 

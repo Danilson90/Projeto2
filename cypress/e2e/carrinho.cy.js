@@ -4,7 +4,7 @@ describe('Carrinho de Compras - Bizu Lanches', () => {
     cy.clearLocalStorage();
     
     // Acesse a URL onde seu projeto está rodando (ex: Live Server do VS Code)
-    cy.visit('http://127.0.0.1:5500/index.html');
+    cy.visit(' https://projeto2-sandy-seven.vercel.app/');
   });
 
   it('deve adicionar um lanche ao carrinho e atualizar o contador e o total', () => {

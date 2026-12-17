@@ -1,7 +1,7 @@
 describe('Testes do Footer - Bizu Lanches', () => {
   beforeEach(() => {
     // Ajuste a URL conforme o servidor local (ex: Live Server na porta 5500)
-    cy.visit('http://127.0.0.1:5500/index.html');
+    cy.visit(' https://projeto2-sandy-seven.vercel.app/');
     
     // Rola até o rodapé para garantir visibilidade em testes visuais
     cy.get('footer.footer-bizu').scrollIntoView();

@@ -354,6 +354,7 @@ document.getElementById('form-cadastro')
     const telefone = document.getElementById('cadastro-telefone').value.trim();
     const email = document.getElementById('cadastro-email').value.trim().toLowerCase();
     const senha = document.getElementById('cadastro-senha').value;
+    const endereco = document.getElementById('cadastro-endereco').value.trim();
 
     const mensagem = document.getElementById('mensagem-login');
 
@@ -380,6 +381,7 @@ document.getElementById('form-cadastro')
         id: Date.now(),
         nome,
         telefone,
+        endereco,
         email,
         senha
     };
